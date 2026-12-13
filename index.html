@@ -265,10 +265,11 @@ function setPlayer(value){
   document.getElementById('guide').textContent=pupil?'Let’s play, '+pupil:'Let’s play'
   try{localStorage.setItem(nameKey,pupil)}catch{}
 }
-let savedName=''
-try{savedName=localStorage.getItem(nameKey)||''}catch{}
+let savedName=null
+try{savedName=localStorage.getItem(nameKey)}catch{}
 const fragmentName=new URLSearchParams(location.hash.slice(1)).get('player')
-setPlayer(fragmentName||savedName)
+setPlayer(savedName??fragmentName??'')
+if(fragmentName)history.replaceState(null,'',location.pathname+location.search)
 nameField.value=pupil
 nameField.onchange=()=>{setPlayer(nameField.value);nameField.value=pupil;render()}
 
@@ -617,7 +618,7 @@ window.pianoState=status=>{
   }
   controls()
 }
-let generation=0,workletReady
+let generation=0,workletReady,frameRetries=0
 // A data URL keeps the downloadable lesson self-contained. Batch microphone frames
 // before crossing from the realtime audio thread to the UI.
 async function microphoneNode(ctx){
@@ -627,7 +628,12 @@ async function microphoneNode(ctx){
     return node
   }
   if(!workletReady){
-    workletReady=ctx.audioWorklet.addModule('./frames.js')
+    const path='./frames.js'+(frameRetries?'?retry='+frameRetries:'')
+    workletReady=ctx.audioWorklet.addModule(path).catch(error=>{
+      frameRetries++
+      workletReady=null
+      throw error
+    })
   }
   await workletReady
   const node=new AudioWorkletNode(ctx,'piano-frames')
