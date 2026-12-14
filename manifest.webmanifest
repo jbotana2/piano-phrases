@@ -1,12 +1,12 @@
 {
-  "name": "Piano · Für Elise",
+  "name": "Piano | Für Elise",
   "short_name": "Piano",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#fbf6ff",
-  "background_color": "#fbf6ff",
+  "theme_color": "#211f29",
+  "background_color": "#211f29",
   "icons": [
     {"src":"./piano-192.png","sizes":"192x192","type":"image/png"},
     {"src":"./piano-512.png","sizes":"512x512","type":"image/png"}
