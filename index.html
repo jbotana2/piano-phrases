@@ -550,7 +550,8 @@ if(typeof module!=='undefined') module.exports={Practice,phrases}
 'use strict'
 const hz = m=>440*2**((m-69)/12)
 // A Hann-windowed filter bank. Keep audio local, retaining only the most
-// recent 160 ms. A key needs two stable observations to trigger an attack.
+// recent 160 ms. Three consecutive peaks reject brief shifts between bass notes.
+const attackFrames=3
 class Listener {
   configure(rate) {
     this.rate=rate
@@ -597,23 +598,31 @@ class Listener {
     const distinct=top>rms*.8
     this.unclear=rms>.008&&!distinct?this.unclear+1:0
     const peaks=[]
+    const sustained=new Set()
     for(let i=1;i<levels.length-1;i++){
       const amp=levels[i]
-      if(!distinct||amp<Math.max(.004,top*.3)||amp<=levels[i-1]||amp<=levels[i+1]) continue
+      if(!distinct||amp<.004||amp<=levels[i-1]||amp<=levels[i+1]) continue
+      // A held melody can briefly be masked by a louder bass note or
+      // coincide with its overtone. Remember it without grading the overtone.
+      sustained.add(i)
+      if(amp<top*.3) continue
       if(peaks.some(p=>[12,19,24,28,31,34,36].includes(i-p.i)&&amp<.75*p.amp)) continue
       peaks.push({i,amp})
     }
     const live=peaks.sort((a,b)=>b.amp-a.amp).slice(0,2)
     const out=[]
     for(const [i,state] of this.active){
-      if(!live.some(p=>p.i===i)&&++state.lost>=2) this.active.delete(i)
+      if(live.some(p=>p.i===i)) continue
+      if(state.count<attackFrames) this.active.delete(i)
+      else if(sustained.has(i)) state.lost=0
+      else if(++state.lost>=2) this.active.delete(i)
     }
     for(const {i,amp} of live) {
       const s=this.active.get(i)||{count:0}
       s.lost=0
-      if(++s.count===2 || (s.count>7 && amp>2.05*s.floor)) {
+      if(++s.count===attackFrames || (s.count>7 && amp>2.05*s.floor)) {
         out.push(i+34)
-        s.count=2
+        s.count=attackFrames
       }
       s.floor=s.count<=5 ? amp : Math.min(s.floor,amp)
       this.active.set(i,s)
