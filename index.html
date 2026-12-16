@@ -96,11 +96,23 @@ header .mark{width:28px;height:28px;color:var(--color-action)}
 #choices{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:var(--space-xs)}
 #choices button:focus-visible{outline-offset:-3px}
 #choices h3{font-family:var(--font-body);color:var(--color-deep-accent);letter-spacing:normal;font-weight:600;font-size:var(--text-md);padding:var(--space-xs) var(--space-sm)}
-#moreHeading{border-top:1px solid var(--color-rule);margin-top:var(--space-xs)}
+#moreHeading,#popHeading{border-top:1px solid var(--color-rule);margin-top:var(--space-xs)}
 .libraryHead,#choices button{display:flex;align-items:center;justify-content:space-between}
 .libraryHead,#library p{padding-left:var(--space-sm)}
 #library p{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:var(--space-2xs);margin:0;font-size:var(--text-sm);color:var(--color-muted)}
-#toEasy{padding-inline:var(--space-xs);color:var(--color-deep-accent);font-size:var(--text-sm)}
+#toEasy,#toPop{padding-inline:var(--space-xs);color:var(--color-deep-accent);font-size:var(--text-sm)}
+#toEasy{margin-left:auto}
+#toPop,#preview{color:var(--color-deep-accent);background:var(--soft)}
+#popGuide{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:48px;font-size:var(--text-md);font-weight:600}
+#preview svg{fill:currentColor;width:18px;height:18px}
+@media(max-width:23rem){
+  #songTotal{display:none}
+  #toEasy{margin-left:0}
+}
+@media(max-width:23rem),(orientation:landscape) and (max-height:540px){
+  #popGuide{font-size:var(--text-sm);gap:var(--space-2xs)}
+  #preview{padding-inline:var(--space-xs);font-size:var(--text-sm);gap:var(--space-2xs)}
+}
 #dismiss{padding:0}
 #choices button{width:100%;min-height:64px;gap:var(--space-xs);padding:var(--space-sm);border-radius:12px;text-align:left;white-space:normal}
 #choices strong,#choices small{display:block}
@@ -182,6 +194,7 @@ dialog pre{font:inherit;font-size:var(--text-sm);white-space:pre-wrap;overflow-w
 #continuous{width:20px;height:20px;flex:none;margin:0}
 summary{font-weight:600;line-height:1.5}
 @media(hover:hover){
+  #preview:enabled:hover,#toEasy:hover,#toPop:hover{background:var(--color-paper-3)}
   #songs:hover,#quick[aria-pressed=false]:hover{background:var(--color-console-hover)}
   #choices [aria-current=false]:hover,#dismiss:hover{background:var(--color-paper-2)}
   #hands button[aria-pressed=false]:hover,#prev:enabled:hover,#next:enabled:hover{background:var(--color-paper-3)}
@@ -420,6 +433,10 @@ summary{font-weight:600;line-height:1.5}
 <g fill="currentColor"><use href="#quaver" x="58" y="73"/><path d="M62 50q18 6 8 18 4-9-8-12"/><use href="#quaver" x="99" y="46"/><use href="#quaver" x="126" y="68"/><use href="#quaver" x="151" y="53"/><use href="#quaver" x="175" y="34"/><use href="#quaver" x="191" y="28"/><path d="M179 11l16-6v4l-16 6Z"/></g></svg>
 </section>
 <nav id="hands" aria-label="Practice hand"><button data-hand="right">Right hand</button><button data-hand="left">Left hand</button><button data-hand="both">Both hands</button></nav>
+<div id="popGuide" hidden>
+<span id="placement"></span>
+<button id="preview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg><span>Hear all</span></button>
+</div>
 <button id="another" hidden>Try another</button>
 </div>
 <div id="score"></div>
@@ -462,7 +479,8 @@ summary{font-weight:600;line-height:1.5}
 <p><b>Hear it</b> plays the phrase at the speed below. Follow the purple note and green key. A sharp (♯) means one key to the right, counting black keys.</p>
 <p>To play on your own keyboard, put this device near its speakers. Choose <b>Start mic</b> and allow microphone access. Use the piano sound, turn off backing music and release the pedal. Your sound stays on this device.</p>
 <p>Finger 1 is your thumb and 5 is your little finger. An orange key shows what to change. Lift the key between repeated notes. If a note isn’t picked up, let it fade, then play again.</p>
-<p><span id="rests">The bass rests in phrases 1 and 5. Left hand skips those.</span> In Both hands, play the two green keys together or one at a time. C4 is middle C on either screen.</p>
+<p id="twoHandHelp"><span id="rests">The bass rests in phrases 1 and 5. Left hand skips those.</span> In Both hands, play the two green keys together or one at a time. C4 is middle C on either screen.</p>
+<p id="popHelp" hidden>Keep one finger over each of five white keys. Tap <b>Hear all</b> for the whole hook or <b>Hear it</b> for just your phrase. Both return you to the note you were practicing.</p>
 <p>Try each phrase slowly, then move the slider up and match the rhythm you hear.</p>
 <details><summary>Music credit and font license</summary><p id="musicCredit"></p><pre>Copyright © 2019, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
 with Reserved Font Name "Bravura".
@@ -602,7 +620,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="libraryHead"><h2 id="libraryTitle">Choose a song</h2><button id="dismiss" aria-label="Close songs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
-<p><span id="songTotal">Beginner arrangements</span><button id="toEasy" hidden>Easy starts ↑</button></p>
+<p><span id="songTotal">Songs</span><button id="toEasy">Easy starts</button><button id="toPop">One-hand pop</button></p>
 <div id="choices"></div>
 </dialog>
 <script>// A fragment is handled in the browser. No name is included in a web request.
@@ -828,6 +846,49 @@ const glow=[
   [[[65,4,4],[62,2,4],[60,1,8]],[[53,2,4],[55,1,4],[48,5,8]]]
 ]
 
+// Each pop hook stays in one five-finger position. Pairs are [finger, sixteenths].
+const fromC=[60,62,64,65,67],fromG=[67,69,71,72,74],fromA=[69,71,72,74,76]
+function popHook(id,title,composer,credit,keys,lines){
+  const music=lines.map(line=>[line.map(([f,d])=>[keys[f-1],f,d]),[]])
+  return {id,title,composer,credit,music,beat:4,thumb:keys[0]}
+}
+const goldenAnswer=[[4,2],[4,2],[4,2],[4,2],[3,2],[3,2],[3,2],[2,2]]
+const apartmentChant=[[1,2],[1,2],[1,4],[1,2],[2,6]]
+const asItWasRise=[[1,2],[2,2],[3,2],[2,4],[2,2],[2,4]]
+const popSongs=[
+  popHook('apt','APT.','ROSÉ & Bruno Mars','Two-key version of the chant',fromC,[
+    apartmentChant,apartmentChant,apartmentChant,
+    [[1,4],[1,2],[2,4],[1,2],[2,4]]
+  ]),
+  popHook('golden','Golden','HUNTR/X','Chorus from KPop Demon Hunters',fromA,[
+    [[2,2],[2,2],[5,2],[5,2],[5,4],[5,4]],
+    [[2,2],[2,2],[4,2],[4,4],[1,6]],
+    goldenAnswer,goldenAnswer
+  ]),
+  popHook('shake','Shake It Off','Taylor Swift','Title refrain in C',fromC,[
+    [[1,2],[2,4],[3,2],[1,8]],
+    [[1,2],[2,4],[3,2],[1,8]]
+  ]),
+  popHook('believer','Believer','Imagine Dragons','Chorus with a simplified ending in D minor',fromC,[
+    [[2,4],[4,4],[4,4],[3,4]],
+    [[2,4],[4,4],[4,4],[3,4]],
+    [[2,2],[2,6],[4,8]],
+    [[4,2],[3,6],[1,8]]
+  ]),
+  popHook('asItWas','As It Was','Harry Styles','Opening synth melody in C',fromC,[
+    asItWasRise,
+    [[2,4],[1,2],[5,2],[5,4],[3,4]],
+    asItWasRise,
+    [[2,4],[1,2],[2,2],[1,8]]
+  ]),
+  popHook('letItGo','Let It Go','Idina Menzel','Chorus from Frozen',fromG,[
+    [[2,4],[3,4],[4,8]],
+    [[1,4],[1,4],[5,8]],
+    [[4,4],[2,4],[2,4],[2,4]],
+    [[2,4],[3,4],[4,8]]
+  ])
+]
+
 const songs=[
   {id:'elise',title:'Für Elise',composer:'Ludwig van Beethoven',credit:'Opening theme from Für Elise, WoO 59',music,beat:2,beamTicks:3},
   {id:'joy',title:'Ode to Joy',composer:'Ludwig van Beethoven',credit:'Theme from Symphony No. 9, in C major',music:joy,beat:4},
@@ -846,7 +907,8 @@ const songs=[
   {id:'buns',title:'Hot Cross Buns',composer:'Traditional',credit:'Three-note melody in C',music:buns,beat:4,easy:true},
   {id:'mary',title:'Mary Had a Little Lamb',composer:'Traditional',credit:'Five-finger version in C',music:mary,beat:4,easy:true},
   {id:'birthday',title:'Happy Birthday',composer:'Hill sisters',credit:'Happy Birthday to You, adapted in C',music:birthday,beat:4,easy:true},
-  {id:'glow',title:'Neon Glow',composer:'Original pop tune',credit:'Original eight-bar pop melody',music:glow,beat:4,easy:true}
+  {id:'glow',title:'Neon Glow',composer:'Original pop tune',credit:'Original eight-bar pop melody',music:glow,beat:4,easy:true},
+  ...popSongs
 ]
 
 function phrases(hand,song=songs[0]) {
@@ -863,11 +925,11 @@ class Practice {
     this.select('right',0)
   }
   select(hand,index,starter=false) {
-    this.hand=hand
+    this.hand=this.song.thumb?'right':hand
     this.starter=starter
     this.index=index
     this.resume=null
-    this.sequence=phrases(hand,this.song)[index]
+    this.sequence=phrases(this.hand,this.song)[index]
     if(starter)this.sequence=this.sequence.slice(0,3)
     this.cursor=0
     this.held=[]
@@ -1120,9 +1182,10 @@ function scoreView(row,hand,active){
   const description=row.map(group=>group.map(k=>pitch(k.m)+' finger '+k.f+(k.tuplet?' triplet':'')).join(' with ')).join(', ')
   return '<svg viewBox="0 0 '+width+' '+(hands.length===2?232:144)+'" role="img" aria-label="'+description+'">'+body+'</svg>'
 }
-function keyboardView(row,keys,wrong){
+function keyboardView(row,keys,wrong,thumb){
   const notes=row.flat().map(k=>k.m)
-  if(wrong!==null) notes.push(wrong)
+  if(thumb)notes.push(thumb,thumb+7)
+  else if(wrong!==null)notes.push(wrong)
   let low=Math.floor(Math.min(...notes)/12)*12
   const high=Math.max(...notes)
   if(low===24)low=35
@@ -1304,8 +1367,9 @@ function restore(){
     $('#continuous').checked=!!s.continuous
     p.misses=s.misses||{}
     tempo.value=s.speed||60
-    const index=bookmark[s.hand]
-    p.select(s.hand,phrases(s.hand,p.song)[index]?index:0)
+    const hand=p.song.thumb?'right':s.hand
+    const index=bookmark[hand]
+    p.select(hand,phrases(hand,p.song)[index]?index:0)
   }catch{}
 }
 function save(change='position'){
@@ -1321,8 +1385,11 @@ function save(change='position'){
 const notice=text=>$('#notice').textContent=text
 const count=()=>phrases(p.hand,p.song).length
 function controls(){
-  $('#hear span').textContent=demo?'Stop':quick?'Repeat':'Hear it'
-  $('#hear path').setAttribute('d',demo?'M5 5h14v14H5Z':'M6 4v16l13-8Z')
+  for(const [button,label,active] of [['#hear',quick?'Repeat':'Hear it',demo&&!demo.all],['#preview','Hear all',demo?.all]]){
+    $(button).disabled=!!demo&&!active
+    $(button+' span').textContent=active?'Stop':label
+    $(button+' path').setAttribute('d',active?'M5 5h14v14H5Z':'M6 4v16l13-8Z')
+  }
   $('#mic span').textContent=listening?'Stop mic':requested?'Cancel':'Start mic'
   $('#mic').classList.toggle('on',listening)
   $('#mic').setAttribute('aria-pressed',String(listening))
@@ -1331,28 +1398,42 @@ function progressMarkers(total,index,passed){
   $('#progress').innerHTML=Array.from({length:total},(_,i)=>
     '<i class="'+(i===index?'here':passed(i)?'passed':'')+'"></i>').join('')
 }
-function render(){
+function displayedNotes(){
   const exercise=currentPractice()
-  const row=exercise.sequence
+  const row=demo?.rows[demo.phrase]||exercise.sequence
   const active=demo?demo.index:exercise.cursor
+  return {exercise,row,active}
+}
+function nextPractice(){
+  if(p.starter)return {label:'Play the full phrase',hand:'right',index:0}
+  if(p.index+1<count())return {label:'Next phrase',hand:p.hand,index:p.index+1}
+  if(p.song.thumb)return {label:'Play again',hand:'right',index:0}
+  if(p.hand==='right')return {label:'Try left hand',hand:'left',index:0}
+  if(p.hand==='left')return {label:'Try both hands',hand:'both',index:0}
+  return {label:'Play from the beginning',hand:'both',index:0}
+}
+function render(){
+  const {exercise,row,active}=displayedNotes()
   const keys=demo?row[active]:exercise.pending
   const done=!keys.length
   const wrong=demo?null:exercise.wrong
   const hand=exercise.hand
   for(const b of document.querySelectorAll('[data-hand]')) b.setAttribute('aria-pressed',String(b.dataset.hand===hand))
-  $('#prev').disabled=p.index===0
-  $('#next').disabled=p.index===count()-1
+  $('#prev').disabled=!!demo?.all||p.index===0
+  $('#next').disabled=!!demo?.all||p.index===count()-1
   if(quick){
     $('#title').textContent=done?'All 3 notes':'Note '+(active+1)+' of 3'
     progressMarkers(row.length,active,i=>i<active)
   }else{
-    $('#title').textContent=p.resume?'Trouble spot':p.starter?'First three notes':'Phrase '+(p.index+1)+' of '+count()
-    progressMarkers(count(),p.index,i=>completed[hand+i])
+    const index=demo?.all?demo.phrase:p.index
+    const phrase='Phrase '+(index+1)+' of '+count()
+    $('#title').textContent=demo?.all?phrase:p.resume?'Trouble spot':p.starter?'First three notes':phrase
+    progressMarkers(count(),index,i=>completed[hand+i])
   }
   $('#score').classList.toggle('double',hand==='both')
   $('#score').innerHTML=scoreView(row,hand,active)
   const lastKey=document.activeElement?.dataset.key
-  $('#keyboard').innerHTML=keyboardView(row,keys,wrong)
+  $('#keyboard').innerHTML=keyboardView(row,keys,wrong,exercise.song.thumb)
   if(lastKey)document.querySelector('[data-key="'+lastKey+'"]')?.focus({preventScroll:true})
   $('#keyboard').inert=Boolean(demo)
   const target=keys.map(k=>pitch(k.m)).join(' + ')
@@ -1377,7 +1458,7 @@ function render(){
   $('#drill').hidden=!!quick||!!demo||(!p.offer&&!p.resume)
   $('#drill').textContent=p.resume?'Return to phrase':'Practice this spot'
   $('#again').hidden=!!quick||!done
-  $('#again').textContent=p.starter?'Play the full phrase':p.index+1<count()?'Next phrase':hand==='right'?'Try left hand':hand==='left'?'Try both hands':'Play from the beginning'
+  if(!quick&&done)$('#again').textContent=nextPractice().label
   controls()
 }
 function strike(keys){
@@ -1410,22 +1491,26 @@ function choose(hand,index,starter=false){
   save()
   render()
 }
-function demonstrate(){
+function demonstrate(all=false){
   if(demo){stopDemo();render();return}
   notice('')
   audio()
   const exercise=currentPractice()
-  demo={index:0}
+  const rows=all?phrases('right',exercise.song):[exercise.sequence]
+  demo={all,rows,phrase:0,index:0}
   function beat(){
-    const row=exercise.sequence
+    const row=rows[demo.phrase]
+    if(!row){demo=null;ignoreEcho(.55);render();return}
     const step=row[demo.index]
-    if(!step){demo=null;ignoreEcho(.55);render();return}
     const unit=60/(exercise.song.beat*Number(tempo.value))
     for(const k of step)sound(k.m,unit*k.d)
     render()
     const next=row[demo.index+1]
     const ticks=next?next[0].tick-step[0].tick:Math.max(...row.flat().map(k=>k.tick+k.d))-step[0].tick
-    timer=setTimeout(()=>{demo.index++;beat()},ticks*unit*1000)
+    timer=setTimeout(()=>{
+      if(++demo.index===row.length){demo.index=0;demo.phrase++}
+      beat()
+    },ticks*unit*1000)
   }
   beat()
 }
@@ -1436,14 +1521,14 @@ $('#hands').onclick=e=>{
 $('#next').onclick=()=>choose(p.hand,p.starter?0:p.index+1)
 $('#prev').onclick=()=>choose(p.hand,p.index-1)
 $('#again').onclick=()=>{
-  if(p.starter)choose('right',0)
-  else if(p.index+1<count())choose(p.hand,p.index+1)
-  else choose(p.hand==='right'?'left':'both',0)
+  const {hand,index}=nextPractice()
+  choose(hand,index)
 }
 $('#reset').onclick=()=>quick?startPattern(false):choose(p.hand,p.index,p.starter)
 $('#intro').onclick=()=>{dialog.close();choose('right',0,true)}
 $('#continuous').onchange=()=>save('continuous')
 $('#hear').onclick=()=>quick&&!demo?startPattern(true):demonstrate()
+$('#preview').onclick=()=>demonstrate(true)
 $('#mic').onclick=()=>{
   notice('')
   if(requested)stopListening()
@@ -1472,7 +1557,12 @@ function displayExercise(){
   const song=p.song
   $('#quick').textContent=quick?'Back to song':'Play 3 notes'
   $('#quick').setAttribute('aria-pressed',String(!!quick))
-  for(const id of ['#hands','#prev','#next','#intro','.setting'])$(id).hidden=!!quick
+  for(const id of ['#prev','#next','#intro','.setting'])$(id).hidden=!!quick
+  $('#hands').hidden=!!quick||!!song.thumb
+  $('#popGuide').hidden=!!quick||!song.thumb
+  $('#twoHandHelp').hidden=!!quick||!!song.thumb
+  $('#popHelp').hidden=!!quick||!song.thumb
+  if(song.thumb)$('#placement').textContent='Right thumb on '+pitch(song.thumb)
   $('#another').hidden=!quick
   $('h1').textContent=quick?'Three notes':song.title
   $('h1').classList.toggle('longTitle',!quick&&song.title.length>19)
@@ -1528,8 +1618,8 @@ const scoreResize=new ResizeObserver(([entry])=>{
   const width=entry.contentRect.width
   if(width===lastWidth)return
   lastWidth=width
-  const exercise=currentPractice()
-  $('#score').innerHTML=scoreView(exercise.sequence,exercise.hand,demo?demo.index:exercise.cursor)
+  const {exercise,row,active}=displayedNotes()
+  $('#score').innerHTML=scoreView(row,exercise.hand,active)
 })
 scoreResize.observe($('#score'))
 function loadSong(song){
@@ -1548,15 +1638,8 @@ function loadSong(song){
   $('#rests').hidden=song.id!=='elise'
   render()
 }
-$('#songTotal').textContent=songs.length+' beginner songs'
-const libraryOrder=songs.filter(s=>s.easy).concat(songs.filter(s=>!s.easy))
-for(const song of libraryOrder){
-  if(song===libraryOrder[0]||song===songs[0]){
-    const heading=document.createElement('h3')
-    heading.id=song.easy?'easyHeading':'moreHeading'
-    heading.textContent=song.easy?'Easy starts':'More songs'
-    $('#choices').append(heading)
-  }
+$('#songTotal').textContent=songs.length+' songs'
+function songChoice(song){
   const choice=document.createElement('button')
   choice.dataset.song=song.id
   choice.innerHTML='<span><strong>'+song.title+'</strong><small>'+song.composer+'</small></span><small>'+song.music.length+' phrases</small>'
@@ -1565,17 +1648,22 @@ for(const song of libraryOrder){
     backToSong()
     if(p.song!==song){loadSong(song);save()}
   }
-  $('#choices').append(choice)
+  return choice
 }
-function easyShortcut(){
-  $('#toEasy').hidden=$('#choices').scrollTop<$('#easyHeading').offsetHeight
+function songSection(id,title,group,shortcut){
+  const heading=document.createElement('h3')
+  heading.id=id
+  heading.textContent=title
+  const choices=group.map(songChoice)
+  $('#choices').append(heading,...choices)
+  if(shortcut)$(shortcut).onclick=()=>{
+    heading.scrollIntoView({block:'start'})
+    choices[0].focus({preventScroll:true})
+  }
 }
-$('#choices').onscroll=easyShortcut
-$('#toEasy').onclick=()=>{
-  $('#choices').scrollTop=0
-  $('#choices button').focus({preventScroll:true})
-  easyShortcut()
-}
+songSection('easyHeading','Easy starts',songs.filter(s=>s.easy),'#toEasy')
+songSection('popHeading','One-hand pop',popSongs,'#toPop')
+songSection('moreHeading','More songs',songs.filter(s=>!s.easy&&!s.thumb))
 $('#songs').onclick=()=>{
   pause()
   for(const button of library.querySelectorAll('[data-song]')){
@@ -1587,7 +1675,6 @@ $('#songs').onclick=()=>{
   if(active.getBoundingClientRect().bottom>$('#choices').getBoundingClientRect().bottom){
     active.scrollIntoView({block:'center'})
   }
-  easyShortcut()
 }
 $('#dismiss').onclick=()=>library.close()
 let selected
@@ -1880,7 +1967,7 @@ if(typeof module!=='undefined')module.exports={makeCode,normalizeCode,saveChanne
     // A pull must not start the current phrase over during live practice.
     const current=data.tracks[p.song.id],previous=local.tracks[p.song.id]
     if(!deferred&&data.selected===p.song.id&&same(current,previous))return
-    if(quick||(mode==='update'&&(demo||requested||p.inProgress))){
+    if(quick||demo||(mode==='update'&&(requested||p.inProgress))){
       Object.assign(completed,current?.completed)
       deferred=true
       return
