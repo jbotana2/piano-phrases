@@ -86,15 +86,21 @@ header .mark{width:28px;height:28px;color:var(--color-action)}
 #help,#reset,#prev,#next{padding:0;width:44px;height:44px}
 #help{color:var(--color-label)}
 #help svg{width:26px;height:26px}
-#songs{margin-left:auto;gap:var(--space-2xs);color:var(--color-action);padding-inline:var(--space-sm);font-size:var(--text-sm)}
+#quick{margin-left:auto;background:var(--color-console-raised);color:var(--color-action);font-size:var(--text-sm);padding-inline:var(--space-sm)}
+#quick[aria-pressed=true]{background:var(--color-action);color:var(--color-action-ink)}
+#another{background:var(--soft);color:var(--color-deep-accent);min-height:48px}
+#songs{gap:var(--space-2xs);color:var(--color-action);padding-inline:var(--space-sm);font-size:var(--text-sm)}
 #songs svg{width:16px;height:16px}
 #library{padding:var(--space-md)}
 #library[open]{display:flex;flex-direction:column;overflow:hidden}
 #choices{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:var(--space-xs)}
 #choices button:focus-visible{outline-offset:-3px}
+#choices h3{font-family:var(--font-body);color:var(--color-deep-accent);letter-spacing:normal;font-weight:600;font-size:var(--text-md);padding:var(--space-xs) var(--space-sm)}
+#moreHeading{border-top:1px solid var(--color-rule);margin-top:var(--space-xs)}
 .libraryHead,#choices button{display:flex;align-items:center;justify-content:space-between}
 .libraryHead,#library p{padding-left:var(--space-sm)}
-#library p{margin:0 0 var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
+#library p{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:var(--space-2xs);margin:0;font-size:var(--text-sm);color:var(--color-muted)}
+#toEasy{padding-inline:var(--space-xs);color:var(--color-deep-accent);font-size:var(--text-sm)}
 #dismiss{padding:0}
 #choices button{width:100%;min-height:64px;gap:var(--space-xs);padding:var(--space-sm);border-radius:12px;text-align:left;white-space:normal}
 #choices strong,#choices small{display:block}
@@ -176,7 +182,7 @@ dialog pre{font:inherit;font-size:var(--text-sm);white-space:pre-wrap;overflow-w
 #continuous{width:20px;height:20px;flex:none;margin:0}
 summary{font-weight:600;line-height:1.5}
 @media(hover:hover){
-  #songs:hover{background:var(--color-console-hover)}
+  #songs:hover,#quick[aria-pressed=false]:hover{background:var(--color-console-hover)}
   #choices [aria-current=false]:hover,#dismiss:hover{background:var(--color-paper-2)}
   #hands button[aria-pressed=false]:hover,#prev:enabled:hover,#next:enabled:hover{background:var(--color-paper-3)}
   #help:hover,#hear:hover,#reset:hover,#again:hover,#drill:hover{background:var(--color-console-hover)}
@@ -332,6 +338,31 @@ summary{font-weight:600;line-height:1.5}
   #songs{margin:0;padding-inline:var(--space-xs);font-size:0}
   #songs::before{content:attr(data-title);font-size:var(--text-md)}
 }
+@media(max-width:25rem){
+  #quick,#songs{padding-inline:var(--space-xs)}
+  header span{gap:var(--space-2xs)}
+  header .mark{width:22px}
+}
+@media(max-width:30rem){
+  #name .longTitle{max-width:none}
+  #name:has(.longTitle) .wave{display:none}
+}
+@media(max-width:23rem) and (min-width:21rem){
+  header .mark{display:none}
+  header span{font-size:var(--text-sm)}
+}
+@media(max-width:20.99rem){
+  header span{font-size:0;gap:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #quick{margin:0;padding-inline:var(--space-xs)}
+  #songs{min-width:0}
+  #songs::before{font-size:var(--text-sm);overflow:hidden;text-overflow:ellipsis}
+  #another{width:100%}
+}
+@media(max-width:40rem) and (orientation:portrait){
+  main:has(#quick[aria-pressed=true]) .phrase{justify-content:center;min-height:44px}
+}
 @container (max-width: 20px){
   .key span{font-size:clamp(10px,74cqi,14px)}
   .key small{display:block;font-size:10px}
@@ -373,7 +404,9 @@ summary{font-weight:600;line-height:1.5}
 </style></head>
 <body>
 <main>
-<header><span><svg aria-hidden="true" viewBox="0 0 28 28" class="mark"><path d="M3 21c0-4 8-5 8-1s-8 6-8 1zm8-1 3-15 12-3-3 15c0 4-8 5-8 1s8-5 8-1"/></svg>My piano</span><button id="songs" aria-haspopup="dialog" aria-controls="library">Songs <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="help" aria-label="How to practice"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button></header>
+<header><span><svg aria-hidden="true" viewBox="0 0 28 28" class="mark"><path d="M3 21c0-4 8-5 8-1s-8 6-8 1zm8-1 3-15 12-3-3 15c0 4-8 5-8 1s8-5 8-1"/></svg>My piano</span>
+<button id="quick" aria-pressed="false">Play 3 notes</button>
+<button id="songs" aria-haspopup="dialog" aria-controls="library">Songs <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="help" aria-label="How to practice"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button></header>
 <div class="paper">
 <div class="heading">
 <section id="name">
@@ -387,6 +420,7 @@ summary{font-weight:600;line-height:1.5}
 <g fill="currentColor"><use href="#quaver" x="58" y="73"/><path d="M62 50q18 6 8 18 4-9-8-12"/><use href="#quaver" x="99" y="46"/><use href="#quaver" x="126" y="68"/><use href="#quaver" x="151" y="53"/><use href="#quaver" x="175" y="34"/><use href="#quaver" x="191" y="28"/><path d="M179 11l16-6v4l-16 6Z"/></g></svg>
 </section>
 <nav id="hands" aria-label="Practice hand"><button data-hand="right">Right hand</button><button data-hand="left">Left hand</button><button data-hand="both">Both hands</button></nav>
+<button id="another" hidden>Try another</button>
 </div>
 <div id="score"></div>
 <section class="seek">
@@ -417,6 +451,7 @@ summary{font-weight:600;line-height:1.5}
 <p>Tap or click the green piano keys to play on this screen. You can leave the microphone off.</p>
 <button id="intro">Start with three notes (E D♯ E)</button>
 <button id="openSync">Sync progress</button><label class="setting"><input type="checkbox" id="continuous"> Move to the next phrase automatically</label>
+<p>Try <b>Play 3 notes</b> for a quick turn. Listen, then copy the notes with your right hand. Choose <b>Repeat</b> to hear them again or <b>Back to song</b> to pick up where you left off.</p>
 <section id="install">
 <p id="saved" role="status">Preparing offline practice…</p>
 <p id="instructions">On a tablet or laptop, bookmark this page. On iPhone, open it in Safari, tap <b>Share → Add to Home Screen</b>, turn on <b>Open as Web App</b> if offered, then tap <b>Add</b>. Open the new icon once while online.</p>
@@ -567,7 +602,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="libraryHead"><h2 id="libraryTitle">Choose a song</h2><button id="dismiss" aria-label="Close songs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
-<p>Beginner arrangements</p>
+<p><span id="songTotal">Beginner arrangements</span><button id="toEasy" hidden>Easy starts ↑</button></p>
 <div id="choices"></div>
 </dialog>
 <script>// A fragment is handled in the browser. No name is included in a web request.
@@ -756,6 +791,43 @@ const bells=[
   [[[60,1,16]],cadence]
 ]
 
+// Easy starts. The first two tunes stay in a five-finger position on C.
+const stepDown=[[[64,3,4],[62,2,4],[60,1,8]],[[48,5,16]]]
+const buns=[
+  stepDown,stepDown,
+  [[[60,1,2],[60,1,2],[60,1,2],[60,1,2],[62,2,2],[62,2,2],[62,2,2],[62,2,2]],[[52,3,8],[55,1,8]]],
+  stepDown
+]
+const lambWalk=[[[64,3,4],[62,2,4],[60,1,4],[62,2,4]],[[48,5,16]]]
+const mary=[
+  lambWalk,[[[64,3,4],[64,3,4],[64,3,8]],[[48,5,16]]],
+  [[[62,2,4],[62,2,4],[62,2,8]],[[55,1,16]]],
+  [[[64,3,4],[67,5,4],[67,5,8]],[[48,5,16]]],
+  lambWalk,[[[64,3,4],[64,3,4],[64,3,4],[64,3,4]],[[48,5,16]]],
+  [[[62,2,4],[62,2,4],[64,3,4],[62,2,4]],[[55,1,16]]],
+  [[[60,1,16]],[[48,5,16]]]
+]
+// Happy Birthday in C. Group the two pickup notes with the line that follows.
+const birthdayCall=[[[67,1,2],[67,1,2],[69,2,4],[67,1,4]],[[52,3,4],[48,5,8]]]
+const birthday=[
+  birthdayCall,[[[72,4,4],[71,3,8]],[[48,5,4],[55,1,8]]],
+  birthdayCall,[[[74,5,4],[72,4,8]],[[55,1,4],[48,5,8]]],
+  [[[67,1,2],[67,1,2],[79,5,4],[76,4,4]],[[52,3,4],[48,5,8]]],
+  [[[72,3,4],[71,2,4],[69,1,4]],[[48,5,4],[55,1,4],[53,2,4]]],
+  [[[77,5,2],[77,5,2],[76,4,4],[72,2,4]],[[53,2,4],[48,5,8]]],
+  [[[74,3,4],[72,2,8]],[[55,1,4],[48,5,8]]]
+]
+// An original pop hook. Keep the right thumb on middle C throughout.
+const glowHook=[[[60,1,4],[64,3,2],[67,5,2],[67,5,4],[64,3,4]],[[48,5,16]]]
+const glowReply=[[[62,2,4],[67,5,2],[65,4,2],[62,2,8]],[[55,1,16]]]
+const glowLift=[[[64,3,4],[64,3,2],[67,5,2],[64,3,4],[60,1,4]],[[45,5,16]]]
+const glow=[
+  glowHook,glowReply,glowLift,
+  [[[65,4,4],[64,3,4],[60,1,8]],[[53,2,16]]],
+  glowHook,glowReply,glowLift,
+  [[[65,4,4],[62,2,4],[60,1,8]],[[53,2,4],[55,1,4],[48,5,8]]]
+]
+
 const songs=[
   {id:'elise',title:'Für Elise',composer:'Ludwig van Beethoven',credit:'Opening theme from Für Elise, WoO 59',music,beat:2,beamTicks:3},
   {id:'joy',title:'Ode to Joy',composer:'Ludwig van Beethoven',credit:'Theme from Symphony No. 9, in C major',music:joy,beat:4},
@@ -770,7 +842,11 @@ const songs=[
   {id:'lullaby',title:'Brahms’ Lullaby',composer:'Johannes Brahms',credit:'Opening of Wiegenlied, Op. 49, No. 4, in C',music:lullaby,beat:4},
   {id:'largo',title:'New World Largo',composer:'Antonín Dvořák',credit:'Largo theme from the New World Symphony in C',music:largo,beat:4},
   {id:'jacques',title:'Frère Jacques',composer:'Traditional',credit:'French round in G',music:jacques,beat:4},
-  {id:'bells',title:'Jingle Bells',composer:'James Lord Pierpont',credit:'Chorus in C',music:bells,beat:4}
+  {id:'bells',title:'Jingle Bells',composer:'James Lord Pierpont',credit:'Chorus in C',music:bells,beat:4},
+  {id:'buns',title:'Hot Cross Buns',composer:'Traditional',credit:'Three-note melody in C',music:buns,beat:4,easy:true},
+  {id:'mary',title:'Mary Had a Little Lamb',composer:'Traditional',credit:'Five-finger version in C',music:mary,beat:4,easy:true},
+  {id:'birthday',title:'Happy Birthday',composer:'Hill sisters',credit:'Happy Birthday to You, adapted in C',music:birthday,beat:4,easy:true},
+  {id:'glow',title:'Neon Glow',composer:'Original pop tune',credit:'Original eight-bar pop melody',music:glow,beat:4,easy:true}
 ]
 
 function phrases(hand,song=songs[0]) {
@@ -832,7 +908,14 @@ class Practice {
     if(this.cursor===this.sequence.length) this.returnToPhrase()
   }
 }
-if(typeof module!=='undefined') module.exports={Practice,phrases,songs}
+// Three quarter notes. Place fingers 1–5 on C4 through G4.
+function threeNotes(index){
+  const pitches=[60,62,64,65,67]
+  const patterns=[[3,2,1],[1,2,3],[1,3,5],[5,3,1],[2,4,3],[5,4,3],[1,3,2],[3,5,4]]
+  const melody=patterns[index%patterns.length].map(finger=>[pitches[finger-1],finger,4])
+  return new Practice({music:[[melody,[]]],beat:4})
+}
+if(typeof module!=='undefined') module.exports={Practice,phrases,songs,threeNotes}
 
 ;
 'use strict'
@@ -1117,7 +1200,7 @@ function ignoreEcho(seconds=.43){
 function receive(samples,rate){
   if(listening && !demo && performance.now()>mutedUntil && !document.hidden && !dialog.open)
     detector.input(samples,rate,keys=>strike(keys),()=>{
-      if(p.pending.length)notice('That was hard to hear. Let the sound fade and try again.')
+      if(currentPractice().pending.length)notice('That was hard to hear. Let the sound fade and try again.')
     })
 }
 // The iOS host delivers mono 16-bit PCM. The desktop edition receives Float32 directly.
@@ -1203,7 +1286,8 @@ const $=q=>document.querySelector(q)
 const dialog=$('dialog'),library=$('#library'),tempo=$('#tempo')
 const practiceKey='piano-phrases.practice.v1'
 const selectionKey=practiceKey+'.selected'
-let p
+let p,quick=null,pattern=0,songTempo
+const currentPractice=()=>quick||p
 // Retain the original key for existing Für Elise bookmarks.
 function storageKey(){
   return p.song===songs[0]?practiceKey:practiceKey+'.'+p.song.id
@@ -1225,6 +1309,7 @@ function restore(){
   }catch{}
 }
 function save(change='position'){
+  if(quick)return
   bookmark[p.hand]=p.index
   try{
     const values={hand:p.hand,completed,bookmark,misses:p.misses,speed:tempo.value,continuous:$('#continuous').checked}
@@ -1236,24 +1321,34 @@ function save(change='position'){
 const notice=text=>$('#notice').textContent=text
 const count=()=>phrases(p.hand,p.song).length
 function controls(){
-  $('#hear span').textContent=demo?'Stop':'Hear it'
+  $('#hear span').textContent=demo?'Stop':quick?'Repeat':'Hear it'
   $('#hear path').setAttribute('d',demo?'M5 5h14v14H5Z':'M6 4v16l13-8Z')
   $('#mic span').textContent=listening?'Stop mic':requested?'Cancel':'Start mic'
   $('#mic').classList.toggle('on',listening)
   $('#mic').setAttribute('aria-pressed',String(listening))
 }
+function progressMarkers(total,index,passed){
+  $('#progress').innerHTML=Array.from({length:total},(_,i)=>
+    '<i class="'+(i===index?'here':passed(i)?'passed':'')+'"></i>').join('')
+}
 function render(){
-  const row=p.sequence
-  const active=demo?demo.index:p.cursor
-  const keys=demo?row[active]:p.pending
+  const exercise=currentPractice()
+  const row=exercise.sequence
+  const active=demo?demo.index:exercise.cursor
+  const keys=demo?row[active]:exercise.pending
   const done=!keys.length
-  const wrong=demo?null:p.wrong
-  const hand=p.hand
+  const wrong=demo?null:exercise.wrong
+  const hand=exercise.hand
   for(const b of document.querySelectorAll('[data-hand]')) b.setAttribute('aria-pressed',String(b.dataset.hand===hand))
   $('#prev').disabled=p.index===0
   $('#next').disabled=p.index===count()-1
-  $('#title').textContent=p.resume?'Trouble spot':p.starter?'First three notes':'Phrase '+(p.index+1)+' of '+count()
-  $('#progress').innerHTML=phrases(hand,p.song).map((_,i)=>'<i class="'+(i===p.index?'here':completed[hand+i]?'passed':'')+'"></i>').join('')
+  if(quick){
+    $('#title').textContent=done?'All 3 notes':'Note '+(active+1)+' of 3'
+    progressMarkers(row.length,active,i=>i<active)
+  }else{
+    $('#title').textContent=p.resume?'Trouble spot':p.starter?'First three notes':'Phrase '+(p.index+1)+' of '+count()
+    progressMarkers(count(),p.index,i=>completed[hand+i])
+  }
   $('#score').classList.toggle('double',hand==='both')
   $('#score').innerHTML=scoreView(row,hand,active)
   const lastKey=document.activeElement?.dataset.key
@@ -1279,16 +1374,21 @@ function render(){
     detail.textContent=parts[1]
     cueNode.append(divider,detail)
   }
-  $('#drill').hidden=!!demo||(!p.offer&&!p.resume)
+  $('#drill').hidden=!!quick||!!demo||(!p.offer&&!p.resume)
   $('#drill').textContent=p.resume?'Return to phrase':'Practice this spot'
-  $('#again').hidden=!done
+  $('#again').hidden=!!quick||!done
   $('#again').textContent=p.starter?'Play the full phrase':p.index+1<count()?'Next phrase':hand==='right'?'Try left hand':hand==='left'?'Try both hands':'Play from the beginning'
   controls()
 }
 function strike(keys){
-  if(demo||!p.pending.length)return
-  const before=p.index
+  if(demo||!currentPractice().pending.length)return
   notice('')
+  if(quick){
+    quick.play(keys)
+    render()
+    return
+  }
+  const before=p.index
   p.play(keys)
   if(!p.pending.length&&!p.starter){
     completed[p.hand+p.index]=true
@@ -1314,15 +1414,17 @@ function demonstrate(){
   if(demo){stopDemo();render();return}
   notice('')
   audio()
+  const exercise=currentPractice()
   demo={index:0}
   function beat(){
-    const step=p.sequence[demo.index]
+    const row=exercise.sequence
+    const step=row[demo.index]
     if(!step){demo=null;ignoreEcho(.55);render();return}
-    const unit=60/(p.song.beat*Number(tempo.value))
+    const unit=60/(exercise.song.beat*Number(tempo.value))
     for(const k of step)sound(k.m,unit*k.d)
     render()
-    const next=p.sequence[demo.index+1]
-    const ticks=next?next[0].tick-step[0].tick:Math.max(...p.sequence.flat().map(k=>k.tick+k.d))-step[0].tick
+    const next=row[demo.index+1]
+    const ticks=next?next[0].tick-step[0].tick:Math.max(...row.flat().map(k=>k.tick+k.d))-step[0].tick
     timer=setTimeout(()=>{demo.index++;beat()},ticks*unit*1000)
   }
   beat()
@@ -1338,10 +1440,10 @@ $('#again').onclick=()=>{
   else if(p.index+1<count())choose(p.hand,p.index+1)
   else choose(p.hand==='right'?'left':'both',0)
 }
-$('#reset').onclick=()=>choose(p.hand,p.index,p.starter)
+$('#reset').onclick=()=>quick?startPattern(false):choose(p.hand,p.index,p.starter)
 $('#intro').onclick=()=>{dialog.close();choose('right',0,true)}
 $('#continuous').onchange=()=>save('continuous')
-$('#hear').onclick=demonstrate
+$('#hear').onclick=()=>quick&&!demo?startPattern(true):demonstrate()
 $('#mic').onclick=()=>{
   notice('')
   if(requested)stopListening()
@@ -1366,6 +1468,45 @@ function showTempo(){
   tempo.style.setProperty('--fill',(Number(tempo.value)-36)/.8+'%')
 }
 tempo.oninput=()=>{showTempo();save('speed')}
+function displayExercise(){
+  const song=p.song
+  $('#quick').textContent=quick?'Back to song':'Play 3 notes'
+  $('#quick').setAttribute('aria-pressed',String(!!quick))
+  for(const id of ['#hands','#prev','#next','#intro','.setting'])$(id).hidden=!!quick
+  $('#another').hidden=!quick
+  $('h1').textContent=quick?'Three notes':song.title
+  $('h1').classList.toggle('longTitle',!quick&&song.title.length>19)
+  $('#name p').textContent=quick?'Listen, then copy with your right hand.':song.composer
+  document.title=$('header span').textContent+' | '+$('h1').textContent
+  $('#songs').dataset.title=$('h1').textContent
+  const eighth=currentPractice().song.beat===2
+  $('#beat').textContent=eighth?'♪':'♩'
+  tempo.setAttribute('aria-label','Playback tempo in '+(eighth?'eighth':'quarter')+' notes per minute')
+  showTempo()
+}
+function startPattern(play){
+  stopDemo()
+  notice('')
+  if(!quick){
+    songTempo=tempo.value
+    tempo.value=80
+  }
+  quick=threeNotes(pattern)
+  displayExercise()
+  if(play)demonstrate()
+  else render()
+}
+function backToSong(){
+  if(!quick)return
+  stopDemo()
+  notice('')
+  quick=null
+  tempo.value=songTempo
+  displayExercise()
+  render()
+}
+$('#quick').onclick=()=>quick?backToSong():startPattern(true)
+$('#another').onclick=()=>{pattern++;startPattern(true)}
 function pause(){
   stopDemo()
   if(requested) stopListening()
@@ -1387,7 +1528,8 @@ const scoreResize=new ResizeObserver(([entry])=>{
   const width=entry.contentRect.width
   if(width===lastWidth)return
   lastWidth=width
-  $('#score').innerHTML=scoreView(p.sequence,p.hand,demo?demo.index:p.cursor)
+  const exercise=currentPractice()
+  $('#score').innerHTML=scoreView(exercise.sequence,exercise.hand,demo?demo.index:exercise.cursor)
 })
 scoreResize.observe($('#score'))
 function loadSong(song){
@@ -1398,30 +1540,41 @@ function loadSong(song){
   $('#continuous').checked=false
   restore()
   notice('')
-  $('h1').textContent=song.title
-  $('#name p').textContent=song.composer
-  document.title=$('header span').textContent+' | '+song.title
-  $('#songs').dataset.title=song.title
+  displayExercise()
   $('#musicCredit').textContent=song.credit+' ('+song.composer+'). Practice arrangement. Notation uses Bravura.'
   const first=song.music[0][0].slice(0,3).map(([m])=>m)
   $('#intro').textContent='Start with three notes ('+first.map(m=>names[m%12]).join(' ')+')'
   $('#startingKey').textContent='The first melody note is '+pitch(first[0])+'. C5 is the next C to the right of middle C.'
   $('#rests').hidden=song.id!=='elise'
-  $('#beat').textContent=song.beat===4?'♩':'♪'
-  tempo.setAttribute('aria-label','Playback tempo in '+(song.beat===4?'quarter':'eighth')+' notes per minute')
-  showTempo()
   render()
 }
-$('#library p').textContent=songs.length+' beginner arrangements'
-for(const song of songs){
+$('#songTotal').textContent=songs.length+' beginner songs'
+const libraryOrder=songs.filter(s=>s.easy).concat(songs.filter(s=>!s.easy))
+for(const song of libraryOrder){
+  if(song===libraryOrder[0]||song===songs[0]){
+    const heading=document.createElement('h3')
+    heading.id=song.easy?'easyHeading':'moreHeading'
+    heading.textContent=song.easy?'Easy starts':'More songs'
+    $('#choices').append(heading)
+  }
   const choice=document.createElement('button')
   choice.dataset.song=song.id
   choice.innerHTML='<span><strong>'+song.title+'</strong><small>'+song.composer+'</small></span><small>'+song.music.length+' phrases</small>'
   choice.onclick=()=>{
     library.close()
+    backToSong()
     if(p.song!==song){loadSong(song);save()}
   }
   $('#choices').append(choice)
+}
+function easyShortcut(){
+  $('#toEasy').hidden=$('#choices').scrollTop<$('#easyHeading').offsetHeight
+}
+$('#choices').onscroll=easyShortcut
+$('#toEasy').onclick=()=>{
+  $('#choices').scrollTop=0
+  $('#choices button').focus({preventScroll:true})
+  easyShortcut()
 }
 $('#songs').onclick=()=>{
   pause()
@@ -1429,7 +1582,12 @@ $('#songs').onclick=()=>{
     button.setAttribute('aria-current',String(button.dataset.song===p.song.id))
   }
   library.showModal()
-  library.querySelector('[aria-current=true]').scrollIntoView({block:'center'})
+  const active=library.querySelector('[aria-current=true]')
+  $('#choices').scrollTop=0
+  if(active.getBoundingClientRect().bottom>$('#choices').getBoundingClientRect().bottom){
+    active.scrollIntoView({block:'center'})
+  }
+  easyShortcut()
 }
 $('#dismiss').onclick=()=>library.close()
 let selected
@@ -1652,7 +1810,7 @@ if(typeof module!=='undefined')module.exports={makeCode,normalizeCode,saveChanne
     status.toggleAttribute('data-waiting',text!=='Up to date')
   }
   function summary(){
-    $('#resumeLine').textContent=p.song.title+' · '+$('#title').textContent+' · '+tempo.value+' bpm'
+    $('#resumeLine').textContent=p.song.title+(quick?' · Song paused':' · '+$('#title').textContent+' · '+tempo.value+' bpm')
   }
   function hideCode(){
     $('#pairing').hidden=true
@@ -1722,7 +1880,7 @@ if(typeof module!=='undefined')module.exports={makeCode,normalizeCode,saveChanne
     // A pull must not start the current phrase over during live practice.
     const current=data.tracks[p.song.id],previous=local.tracks[p.song.id]
     if(!deferred&&data.selected===p.song.id&&same(current,previous))return
-    if(mode==='update'&&(demo||requested||p.inProgress)){
+    if(quick||(mode==='update'&&(demo||requested||p.inProgress))){
       Object.assign(completed,current?.completed)
       deferred=true
       return
@@ -1767,7 +1925,8 @@ if(typeof module!=='undefined')module.exports={makeCode,normalizeCode,saveChanne
           return
         }
         apply(merged,local,mode)
-        say(deferred?'New progress available. Tap Sync now to resume it.':'Up to date')
+        if(deferred&&quick)say('Finish your three notes, then sync from your song.')
+        else say(deferred?'New progress available. Tap Sync now to resume it.':'Up to date')
         return
       }
       throw Error('busy')

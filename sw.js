@@ -1,6 +1,6 @@
 'use strict'
 const prefix='piano-phrases-v1-'+self.registration.scope+'::'
-const cacheName=prefix+'dd54be090b8d969a'
+const cacheName=prefix+'b907d465d32784bb'
 const root=self.registration.scope
 const assets=["index.html","frames.js","manifest.webmanifest","apple-touch-icon.png","piano-192.png","piano-512.png"].map(path=>new URL(path,root).href)
 const home=new URL('index.html',root).href
