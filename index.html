@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211f29">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Learn the opening of Für Elise one phrase at a time with sheet music, piano keys and microphone feedback.">
+<meta name="description" content="Learn classical piano one phrase at a time with sheet music, piano keys and microphone feedback.">
 <title>My piano | Für Elise</title>
 <style>/* Hallmark · shape: app screen · genre: atmospheric · theme: brand · redesign: full
  * paper: #faf8f2 · accent: #6a0ac4 · display: Georgia · body: system sans
@@ -86,6 +86,20 @@ header .mark{width:28px;height:28px;color:var(--color-action)}
 #help,#reset,#prev,#next{padding:0;width:44px;height:44px}
 #help{color:var(--color-label)}
 #help svg{width:26px;height:26px}
+#songs{margin-left:auto;gap:var(--space-2xs);color:var(--color-action);padding-inline:var(--space-sm);font-size:var(--text-sm)}
+#songs svg{width:16px;height:16px}
+#library{padding:var(--space-md)}
+.libraryHead,#choices button{display:flex;align-items:center;justify-content:space-between}
+.libraryHead,#library p{padding-left:var(--space-sm)}
+#library p{margin:0 0 var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
+#dismiss{padding:0}
+#choices button{width:100%;min-height:64px;gap:var(--space-xs);padding:var(--space-sm);border-radius:12px;text-align:left;white-space:normal}
+#choices strong,#choices small{display:block}
+#choices small{font-size:var(--text-sm);font-weight:400;color:var(--color-muted)}
+#choices span small{margin-top:var(--space-2xs)}
+#choices button>small{white-space:nowrap}
+#choices [aria-current=true]{background:var(--soft);color:var(--color-deep-accent)}
+#choices [aria-current=true] small{color:var(--color-deep-accent)}
 .paper,dialog{background:var(--color-paper);color:var(--ink);border-radius:var(--radius-card)}
 .paper{display:flex;flex-direction:column;flex:1;justify-content:space-between;padding:var(--space-lg) var(--panel-padding) var(--space-md);gap:var(--space-md)}
 .heading{justify-content:space-between;gap:var(--space-md)}
@@ -123,6 +137,7 @@ h1{font-size:2.5rem}
 .keybed{padding:var(--space-xs);border-radius:14px;background:var(--color-key-bed)}
 #keyboard{position:relative;height:clamp(160px,24dvh,244px);isolation:isolate;user-select:none;-webkit-user-select:none}
 .key{min-width:0;position:absolute;top:0;min-height:0;height:100%;border-radius:3px 3px 7px 7px;color:var(--color-ink-2);flex-direction:column;justify-content:flex-end;font-size:var(--text-lg);padding:0 0 var(--space-md);gap:var(--space-xs);font-weight:500;box-shadow:inset 0 -5px 0 var(--color-key-edge);background:var(--color-key-light) linear-gradient(var(--color-key-low),var(--color-key-light) 28%);border-inline:1px solid var(--color-key-bed)}
+.key{container-type:inline-size}
 .key span{line-height:1}
 .key small{font-size:var(--text-xs)}
 .key.black{color:var(--color-inverse);background:linear-gradient(var(--color-black-edge),var(--color-black-key));height:56%;z-index:1;border:1px solid var(--color-black-edge);border-radius:0 0 6px 6px;box-shadow:inset 0 -6px 0 var(--color-black-edge),0 4px 4px var(--color-shadow)}
@@ -158,6 +173,8 @@ dialog pre{font:inherit;font-size:var(--text-sm);white-space:pre-wrap;overflow-w
 #continuous{width:20px;height:20px;flex:none;margin:0}
 summary{font-weight:600;line-height:1.5}
 @media(hover:hover){
+  #songs:hover{background:var(--color-console-hover)}
+  #choices [aria-current=false]:hover,#dismiss:hover{background:var(--color-paper-2)}
   #hands button[aria-pressed=false]:hover,#prev:enabled:hover,#next:enabled:hover{background:var(--color-paper-3)}
   #help:hover,#hear:hover,#reset:hover,#again:hover,#drill:hover{background:var(--color-console-hover)}
   #mic:not(.on):hover,#intro:hover{background:var(--color-action-hover)}
@@ -195,6 +212,9 @@ summary{font-weight:600;line-height:1.5}
   #progress{gap:var(--space-3xs)}
 }
 @media(max-width:30rem){
+  #name h1{font-size:clamp(1.45rem,7.3vw,2rem)}
+  #name{gap:var(--space-xs)}
+  .wave{width:18%}
   :root{--gutter:var(--space-sm);--panel-padding:var(--space-sm);--pad-top:max(var(--space-2xs),env(safe-area-inset-top));--pad-base:max(var(--space-xs),env(safe-area-inset-bottom))}
   header{padding:0 0 var(--space-xs) var(--space-2xs)}
   header span{font-size:var(--text-md);gap:var(--space-xs)}
@@ -250,17 +270,24 @@ summary{font-weight:600;line-height:1.5}
   .key b{width:min(20px,94%);font-size:var(--text-xs)}
 }
 
-@media(max-height:630px) and (orientation:portrait){
+@media(max-height:690px) and (orientation:portrait){
   #name>div{display:flex;align-items:baseline;gap:var(--space-sm)}
   .wave{display:none}
   #name h1{font-size:var(--text-xl)}
   #name p{font-size:var(--text-xs);margin:0}
-  #keyboard{height:92px}
-  #score svg{max-height:104px}
-  #score.double svg{max-height:144px}
   .paper{padding-top:var(--space-xs);gap:var(--space-2xs)}
   .heading{gap:var(--space-2xs)}
   #feedback{min-height:40px;padding-block:var(--space-2xs)}
+}
+@media(max-height:630px) and (orientation:portrait){
+  #keyboard{height:92px}
+  #score svg{max-height:104px}
+  #score.double svg{max-height:clamp(126px,100dvh - 440px,158px)}
+}
+@media(min-height:741px) and (max-width:30rem) and (orientation:portrait){
+  main:has(.double) .paper{gap:var(--space-xs)}
+  main:has(.double) #keyboard{height:clamp(116px,100dvh - 682px,196px)}
+  #score.double svg{max-height:clamp(154px,100dvh - 590px,216px)}
 }
 
 @media(max-width:40rem) and (orientation:portrait){
@@ -275,6 +302,14 @@ summary{font-weight:600;line-height:1.5}
 }
 @media(orientation:landscape) and (max-height:540px){
   #title,#speed label{font-size:var(--text-sm)}
+  header span{display:none}
+  #songs{margin:0;padding-inline:var(--space-xs);font-size:0}
+  #songs::before{content:attr(data-title);font-size:var(--text-md)}
+}
+@container (max-width: 20px){
+  .key span{font-size:clamp(10px,74cqi,14px)}
+  .key small{display:block;font-size:10px}
+  .key b{background:none;color:var(--color-correct);font-size:12px;width:100%;line-height:1}
 }
 </style>
 
@@ -295,7 +330,7 @@ summary{font-weight:600;line-height:1.5}
 </style></head>
 <body>
 <main>
-<header><span><svg aria-hidden="true" viewBox="0 0 28 28" class="mark"><path d="M3 21c0-4 8-5 8-1s-8 6-8 1zm8-1 3-15 12-3-3 15c0 4-8 5-8 1s8-5 8-1"/></svg>My piano</span><button id="help" aria-label="How to practice"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button></header>
+<header><span><svg aria-hidden="true" viewBox="0 0 28 28" class="mark"><path d="M3 21c0-4 8-5 8-1s-8 6-8 1zm8-1 3-15 12-3-3 15c0 4-8 5-8 1s8-5 8-1"/></svg>My piano</span><button id="songs" aria-haspopup="dialog" aria-controls="library">Songs <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="help" aria-label="How to practice"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button></header>
 <div class="paper">
 <div class="heading">
 <section id="name">
@@ -331,7 +366,7 @@ summary{font-weight:600;line-height:1.5}
 <button id="mic"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg><span>Start mic</span></button>
 <button id="reset" aria-label="Restart phrase"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5a8 8 0 1 0 6.2 4M10 2l3.5 3L10 8"/></svg></button>
 </section>
-<section id="speed"><label for="tempo">♪ = <output id="bpm">60</output></label><div><span>Slow</span><input id="tempo" type="range" min="36" max="116" step="2" value="60" aria-label="Playback tempo in eighth notes per minute"><span>Fast</span></div></section>
+<section id="speed"><label for="tempo"><span id="beat">♪</span> = <output id="bpm">60</output></label><div><span>Slow</span><input id="tempo" type="range" min="36" max="116" step="2" value="60" aria-label="Playback tempo in eighth notes per minute"><span>Fast</span></div></section>
 </div>
 </main>
 <dialog aria-labelledby="guide">
@@ -344,13 +379,13 @@ summary{font-weight:600;line-height:1.5}
 <label>First name on this device <input id="playerName" maxlength="12" autocomplete="off" placeholder="Optional" type="text"></label>
 </section>
 
-<p>Find middle C (C4), the white key just left of a pair of black keys near the center. Go up to the next C, then two more white keys to E5.</p>
+<p>Find middle C (C4), the white key just left of a pair of black keys near the center. <span id="startingKey"></span></p>
 <p><b>Hear it</b> plays the phrase at the speed below. Follow the purple note and green key. A sharp (♯) means one key to the right, counting black keys.</p>
 <p><b>Start mic</b> listens to your keyboard. Use its piano sound and speakers, turn off backing music and release the pedal. Your sound stays on this device. You can also tap the keys.</p>
-<p>Finger 1 is your thumb and 5 is your little finger. An orange key shows what to change. If a note isn’t picked up, let it fade, then play again.</p>
-<p>The bass rests in phrases 1 and 5. Left hand skips those. In Both hands, play the two green keys together or one at a time. C4 is middle C on either screen.</p>
-<p>Try the eight phrases of the opening theme slowly, then move the slider up and match the rhythm you hear.</p>
-<details><summary>Music credit and font license</summary><p>Opening theme from Beethoven’s Für Elise, WoO 59. Practice arrangement. Notation uses Bravura.</p><pre>Copyright © 2019, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
+<p>Finger 1 is your thumb and 5 is your little finger. An orange key shows what to change. Lift the key between repeated notes. If a note isn’t picked up, let it fade, then play again.</p>
+<p><span id="rests">The bass rests in phrases 1 and 5. Left hand skips those.</span> In Both hands, play the two green keys together or one at a time. C4 is middle C on either screen.</p>
+<p>Try each phrase slowly, then move the slider up and match the rhythm you hear.</p>
+<details><summary>Music credit and font license</summary><p id="musicCredit"></p><pre>Copyright © 2019, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
 with Reserved Font Name "Bravura".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -446,6 +481,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details>
 <button id="close">Back to practice</button>
 </dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="libraryHead"><h2 id="libraryTitle">Choose a song</h2><button id="dismiss" aria-label="Close songs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<p>Beginner arrangements</p>
+<div id="choices"></div>
+</dialog>
 <script>// A fragment is handled in the browser. No name is included in a web request.
 const nameField=document.getElementById('playerName')
 const nameKey='piano-phrases.name.v1'
@@ -454,7 +494,7 @@ function setPlayer(value){
   pupil=/^[\p{L} ’'-]{1,12}$/u.test(value)?value.trim():''
   const heading=pupil?pupil+'’s piano':'My piano'
   document.querySelector('header span').lastChild.textContent=heading
-  document.title=heading+' | Für Elise'
+  document.title=heading+' | '+document.querySelector('h1').textContent
   document.getElementById('guide').textContent=pupil?'Let’s play, '+pupil:'Let’s play'
   try{localStorage.setItem(nameKey,pupil)}catch{}
 }
@@ -492,21 +532,75 @@ const music=[
   [[[71,5,3],[64,1],[72,4],[71,3]],dominant],
   [[[69,2,6]],aMinor]
 ]
-function phrases(hand) {
-  return music.map(([r,l])=>{
+// Beginner arrangements. One phrase is one bar. Durations count sixteenths.
+const joyA=[[[64,3,4],[64,3,4],[65,4,4],[67,5,4]],[[48,5,8],[55,1,8]]]
+const joyB=[[[67,5,4],[65,4,4],[64,3,4],[62,2,4]],[[48,5,8],[55,1,8]]]
+const joyC=[[[60,1,4],[60,1,4],[62,2,4],[64,3,4]],[[48,5,8],[55,1,8]]]
+const joyEnd=[[[62,2,6],[60,1,2],[60,1,8]],[[55,1,8],[48,5,8]]]
+const joy=[
+  joyA,joyB,joyC,
+  [[[64,3,6],[62,2,2],[62,2,8]],[[48,5,8],[55,1,8]]],
+  joyA,joyB,joyC,joyEnd,
+  [[[62,2,4],[62,2,4],[64,3,4],[60,1,4]],[[55,1,8],[48,5,8]]],
+  [[[62,2,4],[64,3,2],[65,4,2],[64,3,4],[60,1,4]],[[55,1,8],[48,5,8]]],
+  [[[62,2,4],[64,3,2],[65,4,2],[64,3,4],[62,2,4]],[[55,1,8],[48,5,8]]],
+  [[[60,1,4],[62,2,4],[67,5,8]],[[48,5,8],[55,1,8]]],
+  joyA,joyB,joyC,joyEnd
+]
+const canonBassA=[[50,1,4],[45,4,4],[47,3,4],[42,5,4]]
+const canonBassB=[[43,5,4],[50,1,4],[43,5,4],[45,4,4]]
+const canon=[
+  [[[78,5,4],[76,4,4],[74,3,4],[73,2,4]],canonBassA],
+  [[[71,2,4],[69,1,4],[71,2,4],[73,3,4]],canonBassB],
+  [[[74,5,4],[73,4,4],[71,3,4],[69,2,4]],canonBassA],
+  [[[67,2,4],[66,1,4],[67,2,4],[64,1,4]],canonBassB],
+  [[[62,1,8],[69,5,4],[62,1,4]],[[50,1,8],[45,4,4],[50,1,4]]]
+]
+const minuet=[
+  [[[74,5,4],[67,1,2],[69,2,2],[71,3,2],[72,4,2]],[[43,5,8],[50,1,4]]],
+  [[[74,5,4],[67,1,4],[67,1,4]],[[47,3,8],[43,5,4]]],
+  [[[76,3,4],[72,1,2],[74,2,2],[76,3,2],[78,4,2]],[[48,2,8],[43,5,4]]],
+  [[[79,5,4],[67,1,4],[67,1,4]],[[47,3,8],[43,5,4]]],
+  [[[72,4,2],[74,5,2],[72,4,2],[71,3,2],[69,2,4]],[[45,4,8],[50,1,4]]],
+  [[[71,3,2],[72,4,2],[71,3,2],[69,2,2],[67,1,4]],[[43,5,8],[47,3,4]]],
+  [[[66,2,2],[67,3,2],[69,1,2],[71,3,2],[67,1,4]],[[50,1,8],[43,5,4]]],
+  [[[71,3,4],[69,2,8]],[[43,5,4],[50,1,8]]]
+]
+const starA=[[[60,1,4],[60,1,4],[67,4,4],[67,4,4]],[[48,5,8],[52,3,8]]]
+const starB=[[[69,5,4],[69,5,4],[67,4,8]],[[53,2,8],[48,5,8]]]
+const starC=[[[65,4,4],[65,4,4],[64,3,4],[64,3,4]],[[53,2,8],[48,5,8]]]
+const starD=[[[62,2,4],[62,2,4],[60,1,8]],[[55,1,8],[48,5,8]]]
+const starE=[[[67,5,4],[67,5,4],[65,4,4],[65,4,4]],[[52,3,8],[50,4,8]]]
+const starF=[[[64,3,4],[64,3,4],[62,2,8]],[[48,5,8],[55,1,8]]]
+const star=[starA,starB,starC,starD,starE,starF,starE,starF,starA,starB,starC,starD]
+
+const songs=[
+  {id:'elise',title:'Für Elise',composer:'Ludwig van Beethoven',credit:'Opening theme from Für Elise, WoO 59',music,beat:2},
+  {id:'joy',title:'Ode to Joy',composer:'Ludwig van Beethoven',credit:'Theme from Symphony No. 9, in C major',music:joy,beat:4},
+  {id:'canon',title:'Canon in D',composer:'Johann Pachelbel',credit:'Opening variations with a short ending',music:canon,beat:4},
+  {id:'minuet',title:'Minuet in G',composer:'Christian Petzold',credit:'Opening of Minuet in G major, BWV Anh. 114',music:minuet,beat:4},
+  {id:'star',title:'Twinkle, Twinkle',composer:'Traditional',credit:'Twinkle, Twinkle, Little Star, traditional French melody',music:star,beat:4}
+]
+
+function phrases(hand,song=songs[0]) {
+  return song.music.map(([r,l])=>{
     const keys=[...(hand==='left'?[]:notes(r,'right')),...(hand==='right'?[]:notes(l,'left'))]
     return [...new Set(keys.map(k=>k.tick))].sort((a,b)=>a-b)
       .map(t=>keys.filter(k=>k.tick===t))
   }).filter(line=>line.length)
 }
 class Practice {
-  constructor() { this.misses={};this.select('right',0) }
+  constructor(song=songs[0]) {
+    this.song=song
+    this.misses={}
+    this.select('right',0)
+  }
   select(hand,index,starter=false) {
     this.hand=hand
     this.starter=starter
     this.index=index
     this.resume=null
-    this.sequence=phrases(hand)[index]
+    this.sequence=phrases(hand,this.song)[index]
     if(starter)this.sequence=this.sequence.slice(0,3)
     this.cursor=0
     this.held=[]
@@ -544,7 +638,7 @@ class Practice {
     if(this.cursor===this.sequence.length) this.returnToPhrase()
   }
 }
-if(typeof module!=='undefined') module.exports={Practice,phrases}
+if(typeof module!=='undefined') module.exports={Practice,phrases,songs}
 
 ;
 'use strict'
@@ -613,16 +707,26 @@ class Listener {
     const out=[]
     for(const [i,state] of this.active){
       if(live.some(p=>p.i===i)) continue
+      state.rising=0
       if(state.count<attackFrames) this.active.delete(i)
-      else if(sustained.has(i)) state.lost=0
+      else if(sustained.has(i)){
+        state.lost=0
+        // A lower octave can mask a quiet release between repeated notes.
+        state.floor=Math.min(state.floor,levels[i])
+      }
       else if(++state.lost>=2) this.active.delete(i)
     }
     for(const {i,amp} of live) {
-      const s=this.active.get(i)||{count:0}
+      const s=this.active.get(i)||{count:0,rising:0}
       s.lost=0
-      if(++s.count===attackFrames || (s.count>7 && amp>2.05*s.floor)) {
+      s.count++
+      // A new note can briefly raise a fading neighbour. Require a stable
+      // rise for a repeat, just as for the first strike.
+      s.rising=s.count>7 && amp>2.05*s.floor ? s.rising+1 : 0
+      if(s.count===attackFrames || s.rising===attackFrames) {
         out.push(i+34)
         s.count=attackFrames
+        s.rising=0
       }
       s.floor=s.count<=5 ? amp : Math.min(s.floor,amp)
       this.active.set(i,s)
@@ -664,7 +768,7 @@ function staff(row,hand,active,offset,compact,width){
   })
   for(let i=0;i<5;i++) s+=line(1,base-i*gap,width-1,base-i*gap,.65,'var(--staff)')
   s+=glyph(bass?'E062':'E050',4,base-gap*(bass?3:1),gap*4)
-  let sharp=false
+  const sharps=new Set()
   for(const point of points){
     if(!point)continue
     const {k,x,y,color}=point
@@ -672,15 +776,15 @@ function staff(row,hand,active,offset,compact,width){
     s+=label(k.f,x,compact?16:21,color===violet?color:'var(--color-muted)',size-2)
     s+=label(names[k.m%12],x,compact?111:135,color,size)
     for(let ly=base+gap;ly<=y;ly+=gap)s+=line(x-gap,ly,x+gap,ly)
-    if(k.tick===2&&row.length===8){sharp=false;s+=line(x-step/2-2,base-gap*4,x-step/2-2,base)}
+    if(k.tick===2&&row.length===8){sharps.clear();s+=line(x-step/2-2,base-gap*4,x-step/2-2,base)}
+    const position=degree(k.m)
     if(!white(k.m)){
-      if(!sharp) s+=glyph('E262',x-1.75*gap,y,gap*3.6,color)
-      sharp=true
-    } else if(sharp && k.m===74){
+      if(!sharps.has(position)) s+=glyph('E262',x-1.75*gap,y,gap*3.6,color)
+      sharps.add(position)
+    } else if(sharps.delete(position)){
       s+=glyph('E261',x-1.6*gap,y,gap*3.6,color)
-      sharp=false
     }
-    s+=glyph('E0A4',x-.59*gap,y,gap*4,color)
+    s+=glyph(k.d===8?'E0A3':'E0A4',x-.59*gap,y,gap*4,color)
     if(k.d===3||k.d===6) s+=glyph('E1E7',x+gap,y-((base-y)%gap===0?gap/2:0),gap*4,color)
     positions.push(point)
   }
@@ -691,13 +795,15 @@ function staff(row,hand,active,offset,compact,width){
 }
 function beams(positions,length,base,gap){
   let s=''
-  // Separate the pickup, dotted notes and groups of beamed sixteenths.
+  // Sixteenths group in threes in Für Elise. Pair eighths by quarter beat.
   for(let i=0;i<positions.length;){
     const group=[positions[i++]]
     const first=group[0].k
     if(first.d===1){
       while(i<positions.length && positions[i].k.d===1 && group.length<3 &&
         !(length===8 && positions[i].k.tick===2)) group.push(positions[i++])
+    }else if(first.d===2 && first.tick%4===0 && positions[i]?.k.d===2){
+      group.push(positions[i++])
     }
     const up=group.reduce((a,p)=>a+p.y,0)/group.length>base-2*gap
     const side=up?1:-1
@@ -706,9 +812,9 @@ function beams(positions,length,base,gap){
     const end=(up?Math.min(...ys):Math.max(...ys))-side*2.95*gap
     for(const p of group) s+=line(stem(p),p.y,stem(p),end,1.35,p.color)
     if(group.length>1) {
-      for(const d of [0,.72]) s+=line(stem(group[0])-.6,end+side*d*gap,stem(group.at(-1))+.6,end+side*d*gap,.45*gap)
-    }else if(first.d!==6) {
-      const code=first.d===3?(up?'E240':'E241'):(up?'E242':'E243')
+      for(const d of first.d===1?[0,.72]:[0]) s+=line(stem(group[0])-.6,end+side*d*gap,stem(group.at(-1))+.6,end+side*d*gap,.45*gap)
+    }else if(first.d<4) {
+      const code=first.d===1?(up?'E242':'E243'):(up?'E240':'E241')
       s+=glyph(code,stem(group[0])-.65,end,gap*4,group[0].color)
     }
   }
@@ -885,27 +991,38 @@ function stopListening(){
 ;
 'use strict'
 const $=q=>document.querySelector(q)
-const p=new Practice(),dialog=$('dialog'),tempo=$('#tempo')
+const dialog=$('dialog'),library=$('#library'),tempo=$('#tempo')
+const practiceKey='piano-phrases.practice.v1'
+const selectionKey=practiceKey+'.selected'
+let p
+// Retain the original key for existing Für Elise bookmarks.
+function storageKey(){
+  return p.song===songs[0]?practiceKey:practiceKey+'.'+p.song.id
+}
 let listening=false, requested=false, demo=null,timer
 let completed={},bookmark={}
 function restore(){
   try{
-    const s=JSON.parse(localStorage.getItem('piano-phrases.practice.v1'))
+    const s=JSON.parse(localStorage.getItem(storageKey()))
     if(!s||!['left','right','both'].includes(s.hand)) return
     completed=s.completed||{}
     bookmark=s.bookmark||{}
     $('#continuous').checked=!!s.continuous
     p.misses=s.misses||{}
     tempo.value=s.speed||60
-    p.select(s.hand,bookmark[s.hand]||0)
+    const index=bookmark[s.hand]
+    p.select(s.hand,phrases(s.hand,p.song)[index]?index:0)
   }catch{}
 }
 function save(){
   bookmark[p.hand]=p.index
-  try{localStorage.setItem('piano-phrases.practice.v1',JSON.stringify({hand:p.hand,completed,bookmark,misses:p.misses,speed:tempo.value,continuous:$('#continuous').checked}))}catch{}
+  try{
+    localStorage.setItem(storageKey(),JSON.stringify({hand:p.hand,completed,bookmark,misses:p.misses,speed:tempo.value,continuous:$('#continuous').checked}))
+    localStorage.setItem(selectionKey,p.song.id)
+  }catch{}
 }
 const notice=text=>$('#notice').textContent=text
-const count=()=>phrases(p.hand).length
+const count=()=>phrases(p.hand,p.song).length
 function controls(){
   $('#hear span').textContent=demo?'Stop':'Hear it'
   $('#hear path').setAttribute('d',demo?'M5 5h14v14H5Z':'M6 4v16l13-8Z')
@@ -924,7 +1041,7 @@ function render(){
   $('#prev').disabled=p.index===0
   $('#next').disabled=p.index===count()-1
   $('#title').textContent=p.resume?'Trouble spot':p.starter?'First three notes':'Phrase '+(p.index+1)+' of '+count()
-  $('#progress').innerHTML=phrases(hand).map((_,i)=>'<i class="'+(i===p.index?'here':completed[hand+i]?'passed':'')+'"></i>').join('')
+  $('#progress').innerHTML=phrases(hand,p.song).map((_,i)=>'<i class="'+(i===p.index?'here':completed[hand+i]?'passed':'')+'"></i>').join('')
   $('#score').classList.toggle('double',hand==='both')
   $('#score').innerHTML=scoreView(row,hand,active)
   const lastKey=document.activeElement?.dataset.key
@@ -988,7 +1105,7 @@ function demonstrate(){
   function beat(){
     const step=p.sequence[demo.index]
     if(!step){demo=null;ignoreEcho(.55);render();return}
-    const unit=30/Number(tempo.value)
+    const unit=60/(p.song.beat*Number(tempo.value))
     for(const k of step)sound(k.m,unit*k.d)
     render()
     const next=p.sequence[demo.index+1]
@@ -1044,10 +1161,10 @@ function pause(){
 }
 $('#help').onclick=()=>{pause();dialog.showModal()}
 $('#close').onclick=()=>dialog.close()
-dialog.addEventListener('click',event=>{
-  if(event.target!==dialog)return
-  const box=dialog.getBoundingClientRect()
-  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close()
+for(const modal of [dialog,library])modal.addEventListener('click',event=>{
+  if(event.target!==modal)return
+  const box=modal.getBoundingClientRect()
+  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)modal.close()
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('pagehide',pause)
@@ -1061,9 +1178,49 @@ const scoreResize=new ResizeObserver(([entry])=>{
   $('#score').innerHTML=scoreView(p.sequence,p.hand,demo?demo.index:p.cursor)
 })
 scoreResize.observe($('#score'))
-restore()
-speed()
-render()
+function loadSong(song){
+  p=new Practice(song)
+  completed={}
+  bookmark={}
+  tempo.value=60
+  $('#continuous').checked=false
+  restore()
+  notice('')
+  $('h1').textContent=song.title
+  $('#name p').textContent=song.composer
+  document.title=$('header span').textContent+' | '+song.title
+  $('#songs').dataset.title=song.title
+  $('#musicCredit').textContent=song.credit+' ('+song.composer+'). Practice arrangement. Notation uses Bravura.'
+  const first=song.music[0][0].slice(0,3).map(([m])=>m)
+  $('#intro').textContent='Start with three notes ('+first.map(m=>names[m%12]).join(' ')+')'
+  $('#startingKey').textContent='The first melody note is '+pitch(first[0])+'. C5 is the next C to the right of middle C.'
+  $('#rests').hidden=song.id!=='elise'
+  $('#beat').textContent=song.beat===4?'♩':'♪'
+  tempo.setAttribute('aria-label','Playback tempo in '+(song.beat===4?'quarter':'eighth')+' notes per minute')
+  speed()
+  render()
+}
+for(const song of songs){
+  const choice=document.createElement('button')
+  choice.dataset.song=song.id
+  choice.innerHTML='<span><strong>'+song.title+'</strong><small>'+song.composer+'</small></span><small>'+song.music.length+' phrases</small>'
+  choice.onclick=()=>{
+    library.close()
+    if(p.song!==song)loadSong(song)
+  }
+  $('#choices').append(choice)
+}
+$('#songs').onclick=()=>{
+  pause()
+  for(const button of library.querySelectorAll('[data-song]')){
+    button.setAttribute('aria-current',String(button.dataset.song===p.song.id))
+  }
+  library.showModal()
+}
+$('#dismiss').onclick=()=>library.close()
+let selected
+try{selected=localStorage.getItem(selectionKey)}catch{}
+loadSong(songs.find(song=>song.id===selected)||songs[0])
 </script>
 <script>async function installOffline(){
   const status=document.getElementById('saved')
