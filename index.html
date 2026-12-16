@@ -89,6 +89,9 @@ header .mark{width:28px;height:28px;color:var(--color-action)}
 #songs{margin-left:auto;gap:var(--space-2xs);color:var(--color-action);padding-inline:var(--space-sm);font-size:var(--text-sm)}
 #songs svg{width:16px;height:16px}
 #library{padding:var(--space-md)}
+#library[open]{display:flex;flex-direction:column;overflow:hidden}
+#choices{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:var(--space-xs)}
+#choices button:focus-visible{outline-offset:-3px}
 .libraryHead,#choices button{display:flex;align-items:center;justify-content:space-between}
 .libraryHead,#library p{padding-left:var(--space-sm)}
 #library p{margin:0 0 var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
@@ -280,6 +283,8 @@ summary{font-weight:600;line-height:1.5}
   #feedback{min-height:40px;padding-block:var(--space-2xs)}
 }
 @media(max-height:630px) and (orientation:portrait){
+  #name h1{font-size:var(--text-lg);white-space:nowrap}
+  #name>div{gap:var(--space-xs)}
   #keyboard{height:92px}
   #score svg{max-height:104px}
   #score.double svg{max-height:clamp(126px,100dvh - 440px,158px)}
@@ -510,10 +515,14 @@ nameField.onchange=()=>{setPlayer(nameField.value);nameField.value=pupil;render(
 'use strict'
 // [MIDI pitch, finger, duration in sixteenths]
 const opening = [[76,5],[75,4],[76,5],[75,4],[76,5],[71,2],[74,4],[72,3]]
-function notes(row,hand) {
+function notes(row,hand,beamTicks=4) {
   let tick=0
+  const pickup=row===opening?2:0
   return row.map(([m,f,d=1])=>{
     const k={m,f,d,tick,hand}
+    if(pickup && tick===pickup)k.afterPickup=true
+    if(d<=2)k.beam=Math.floor((tick-pickup)/beamTicks)
+    if(d===tripletQuarter)k.tuplet=3
     tick+=d
     return k
   })
@@ -574,17 +583,117 @@ const starE=[[[67,5,4],[67,5,4],[65,4,4],[65,4,4]],[[52,3,8],[50,4,8]]]
 const starF=[[[64,3,4],[64,3,4],[62,2,8]],[[48,5,8],[55,1,8]]]
 const star=[starA,starB,starC,starD,starE,starF,starE,starF,starA,starB,starC,starD]
 
+// Short arrangements for two hands. Keep the bass within a small reach.
+const cBass=[[48,5,8],[55,1,8]]
+const gBass=[[55,1,8],[50,4,8]]
+const cadence=[[55,1,8],[48,5,8]]
+const aBass=[[45,5,8],[52,1,8]]
+
+// Clocks, moved up to G. Play the same descending shape in groups of 3, 3, 2.
+function descending(high,middle,low){
+  const fall=[[high,5,2],[middle,3,2],[low,1,2]]
+  return [...fall,...fall,...fall.slice(0,2)]
+}
+const minorFall=[descending(74,69,65),[[50,4,8],[57,1,8]]]
+const clocks=[
+  [descending(74,71,67),gBass],minorFall,minorFall,
+  [descending(72,69,64),[[52,3,8],[57,1,8]]]
+]
+
+// Someone Like You, simplified in C. The left hand walks down C, B, A, F.
+function brokenChord(low,middle,high){
+  const turn=[[low,1,2],[middle,3,2],[high,5,2],[middle,3,2]]
+  return [...turn,...turn]
+}
+const someone=[
+  [brokenChord(72,76,79),cBass],
+  [brokenChord(71,76,79),[[47,5,8],[52,2,8]]],
+  [brokenChord(69,72,76),aBass],
+  [brokenChord(69,72,77),[[53,2,8],[48,5,8]]]
+]
+
+// Seven Nation Army in A minor. The last three notes share two beats.
+const tripletQuarter=8/3
+const riff=[[[69,3,6],[69,3,2],[72,5,tripletQuarter],[69,3,tripletQuarter],[67,2,tripletQuarter]],aBass]
+const seven=[
+  riff,[[[65,2,8],[64,1,8]],[[53,2,8],[52,3,8]]],
+  riff,[[[65,2,2],[67,3,2],[65,2,4],[64,1,8]],[[53,2,8],[52,3,8]]]
+]
+
+const morning=[
+  [[[67,5,2],[64,3,2],[62,2,2],[60,1,2],[62,2,2],[64,3,2]],[[48,5,6],[55,1,6]]],
+  [[[67,5,2],[64,3,2],[62,2,2],[60,1,2],[62,2,1],[64,3,1],[62,2,1],[64,3,1]],[[48,5,6],[52,3,6]]],
+  [[[67,4,2],[64,2,2],[67,4,2],[69,5,2],[64,2,2],[69,5,2]],[[48,5,6],[45,5,6]]],
+  [[[67,5,2],[64,3,2],[62,2,2],[60,1,6]],[[55,1,6],[48,5,6]]]
+]
+const climbToE=[[[69,1,2],[71,2,2],[72,3,2],[74,4,2],[76,5,2],[72,3,2],[76,5,4]],aBass]
+const mountain=[
+  climbToE,
+  [[[75,5,2],[71,2,2],[75,5,4],[74,4,2],[70,2,2],[74,4,4]],[[47,4,8],[46,4,8]]],
+  climbToE,
+  [[[69,1,4],[67,2,2],[64,1,2],[72,5,2],[64,1,2],[69,4,4]],[[48,4,8],[45,5,8]]]
+]
+const rockToG=[[[64,1,2],[64,1,2],[67,3,8]],[[48,5,4],[55,1,8]]]
+const lullaby=[
+  rockToG,rockToG,
+  [[[64,1,2],[67,2,2],[72,5,4],[71,4,2],[69,3,2]],[[48,5,4],[52,3,8]]],
+  [[[69,4,4],[67,3,8]],[[53,2,4],[48,5,8]]],
+  [[[62,1,2],[64,2,2],[65,3,8]],[[55,1,4],[50,4,8]]],
+  [[[62,1,2],[62,1,2],[64,2,4],[65,3,4]],[[55,1,8],[50,4,4]]],
+  [[[62,1,2],[65,2,2],[71,5,4],[69,4,2],[67,3,2]],[[55,1,4],[50,4,8]]],
+  [[[71,4,4],[72,5,8]],[[55,1,4],[48,5,8]]]
+]
+const largoRise=[[[64,3,6],[67,5,2],[67,5,8]],cBass]
+const largoFall=[[[64,3,6],[62,2,2],[60,1,8]],[[52,3,8],[48,5,8]]]
+const largo=[
+  largoRise,largoFall,
+  [[[62,2,6],[64,3,2],[67,5,6],[64,3,2]],[[50,4,8],[52,3,8]]],
+  [[[62,2,16]],gBass],
+  largoRise,largoFall,
+  [[[62,2,6],[64,3,2],[62,2,6],[60,1,2]],cadence],
+  [[[60,1,16]],[[48,5,8],[52,3,8]]]
+]
+
+const call=[[[67,1,4],[69,2,4],[71,3,4],[67,1,4]],gBass]
+const answer=[[[71,3,4],[72,4,4],[74,5,8]],[[47,5,8],[50,3,8]]]
+const chime=[[[74,4,2],[76,5,2],[74,4,2],[72,3,2],[71,2,4],[67,1,4]],gBass]
+const echo=[[[67,4,4],[62,1,4],[67,4,8]],[[50,4,8],[55,1,8]]]
+const jacques=[call,call,answer,answer,chime,chime,echo,echo]
+
+const jingle=[[[64,3,4],[64,3,4],[64,3,8]],cBass]
+const refrain=[jingle,jingle,[[[64,3,4],[67,5,4],[60,1,4],[62,2,4]],cBass],[[[64,3,16]],cBass]]
+const fourFs=[[[65,4,4],[65,4,4],[65,4,4],[65,4,4]],[[53,2,8],[48,5,8]]]
+const bells=[
+  ...refrain,fourFs,
+  [[[65,4,4],[64,3,4],[64,3,4],[64,3,2],[64,3,2]],[[53,2,4],[48,5,4],[52,3,8]]],
+  [[[64,3,4],[62,2,4],[62,2,4],[64,3,4]],gBass],
+  [[[62,2,8],[67,5,8]],[[50,4,8],[55,1,8]]],
+  ...refrain,fourFs,
+  [[[65,4,4],[64,3,4],[64,3,4],[64,3,4]],[[53,2,4],[48,5,4],[52,3,8]]],
+  [[[67,5,4],[67,5,4],[65,4,4],[62,2,4]],gBass],
+  [[[60,1,16]],cadence]
+]
+
 const songs=[
-  {id:'elise',title:'Für Elise',composer:'Ludwig van Beethoven',credit:'Opening theme from Für Elise, WoO 59',music,beat:2},
+  {id:'elise',title:'Für Elise',composer:'Ludwig van Beethoven',credit:'Opening theme from Für Elise, WoO 59',music,beat:2,beamTicks:3},
   {id:'joy',title:'Ode to Joy',composer:'Ludwig van Beethoven',credit:'Theme from Symphony No. 9, in C major',music:joy,beat:4},
   {id:'canon',title:'Canon in D',composer:'Johann Pachelbel',credit:'Opening variations with a short ending',music:canon,beat:4},
   {id:'minuet',title:'Minuet in G',composer:'Christian Petzold',credit:'Opening of Minuet in G major, BWV Anh. 114',music:minuet,beat:4},
-  {id:'star',title:'Twinkle, Twinkle',composer:'Traditional',credit:'Twinkle, Twinkle, Little Star, traditional French melody',music:star,beat:4}
+  {id:'star',title:'Twinkle, Twinkle',composer:'Traditional',credit:'Twinkle, Twinkle, Little Star, traditional French melody',music:star,beat:4},
+  {id:'clocks',title:'Clocks',composer:'Coldplay',credit:'Opening piano pattern in G',music:clocks,beat:4,beamTicks:6},
+  {id:'someone',title:'Someone Like You',composer:'Adele',credit:'Opening piano pattern in C',music:someone,beat:4},
+  {id:'seven',title:'Seven Nation Army',composer:'The White Stripes',credit:'Two versions of the main riff in A minor',music:seven,beat:4},
+  {id:'morning',title:'Morning Mood',composer:'Edvard Grieg',credit:'Opening of Morning Mood from Peer Gynt in C',music:morning,beat:2,beamTicks:6},
+  {id:'mountain',title:'Mountain King',composer:'Edvard Grieg',credit:'In the Hall of the Mountain King from Peer Gynt in A minor',music:mountain,beat:4},
+  {id:'lullaby',title:'Brahms’ Lullaby',composer:'Johannes Brahms',credit:'Opening of Wiegenlied, Op. 49, No. 4, in C',music:lullaby,beat:4},
+  {id:'largo',title:'New World Largo',composer:'Antonín Dvořák',credit:'Largo theme from the New World Symphony in C',music:largo,beat:4},
+  {id:'jacques',title:'Frère Jacques',composer:'Traditional',credit:'French round in G',music:jacques,beat:4},
+  {id:'bells',title:'Jingle Bells',composer:'James Lord Pierpont',credit:'Chorus in C',music:bells,beat:4}
 ]
 
 function phrases(hand,song=songs[0]) {
   return song.music.map(([r,l])=>{
-    const keys=[...(hand==='left'?[]:notes(r,'right')),...(hand==='right'?[]:notes(l,'left'))]
+    const keys=[...(hand==='left'?[]:notes(r,'right',song.beamTicks)),...(hand==='right'?[]:notes(l,'left',song.beamTicks))]
     return [...new Set(keys.map(k=>k.tick))].sort((a,b)=>a-b)
       .map(t=>keys.filter(k=>k.tick===t))
   }).filter(line=>line.length)
@@ -776,7 +885,10 @@ function staff(row,hand,active,offset,compact,width){
     s+=label(k.f,x,compact?16:21,color===violet?color:'var(--color-muted)',size-2)
     s+=label(names[k.m%12],x,compact?111:135,color,size)
     for(let ly=base+gap;ly<=y;ly+=gap)s+=line(x-gap,ly,x+gap,ly)
-    if(k.tick===2&&row.length===8){sharps.clear();s+=line(x-step/2-2,base-gap*4,x-step/2-2,base)}
+    if(k.afterPickup && point!==points[0]){
+      sharps.clear()
+      s+=line(x-step/2-2,base-gap*4,x-step/2-2,base)
+    }
     const position=degree(k.m)
     if(!white(k.m)){
       if(!sharps.has(position)) s+=glyph('E262',x-1.75*gap,y,gap*3.6,color)
@@ -784,25 +896,37 @@ function staff(row,hand,active,offset,compact,width){
     } else if(sharps.delete(position)){
       s+=glyph('E261',x-1.6*gap,y,gap*3.6,color)
     }
+    if(k.d===16){
+      s+=glyph('E0A2',x-.82*gap,y,gap*4,color)
+      continue
+    }
     s+=glyph(k.d===8?'E0A3':'E0A4',x-.59*gap,y,gap*4,color)
     if(k.d===3||k.d===6) s+=glyph('E1E7',x+gap,y-((base-y)%gap===0?gap/2:0),gap*4,color)
     positions.push(point)
   }
-  s+=beams(positions,row.length,base,gap)
-  if(!positions.length) s+=glyph('E4E3',width/2,base-2*gap,gap*4)
+  s+=beams(positions,base,gap)
+  // The starter or a drill can end before the full triplet is played.
+  const triplet=positions.filter(({k})=>k.tuplet===3)
+  if(triplet.length){
+    const padding=triplet.length===1?2*gap:gap
+    const left=triplet[0].x-padding,right=triplet.at(-1).x+padding
+    const middle=(left+right)/2,y=base+1.85*gap
+    s+=line(left,y-gap/2,left,y)+line(left,y,middle-gap,y)
+    s+=label('3',middle,y+gap/2,'var(--ink)',gap*1.5)
+    if(triplet.length===3)s+=line(middle+gap,y,right,y)+line(right,y,right,y-gap/2)
+    else s+=line(middle+gap,y,right,y)
+  }
+  if(!points.some(Boolean)) s+=glyph('E4E3',width/2,base-2*gap,gap*4)
   s+=line(width-1,base-4*gap,width-1,base)
   return s+'</g>'
 }
-function beams(positions,length,base,gap){
+function beams(positions,base,gap){
   let s=''
-  // Sixteenths group in threes in Für Elise. Pair eighths by quarter beat.
+  // Preserve beat boundaries even in a three-note practice excerpt.
   for(let i=0;i<positions.length;){
     const group=[positions[i++]]
     const first=group[0].k
-    if(first.d===1){
-      while(i<positions.length && positions[i].k.d===1 && group.length<3 &&
-        !(length===8 && positions[i].k.tick===2)) group.push(positions[i++])
-    }else if(first.d===2 && first.tick%4===0 && positions[i]?.k.d===2){
+    while(first.beam!==undefined && positions[i]?.k.beam===first.beam && positions[i].k.d===first.d){
       group.push(positions[i++])
     }
     const up=group.reduce((a,p)=>a+p.y,0)/group.length>base-2*gap
@@ -813,7 +937,7 @@ function beams(positions,length,base,gap){
     for(const p of group) s+=line(stem(p),p.y,stem(p),end,1.35,p.color)
     if(group.length>1) {
       for(const d of first.d===1?[0,.72]:[0]) s+=line(stem(group[0])-.6,end+side*d*gap,stem(group.at(-1))+.6,end+side*d*gap,.45*gap)
-    }else if(first.d<4) {
+    }else if(first.d<4 && !first.tuplet) {
       const code=first.d===1?(up?'E242':'E243'):(up?'E240':'E241')
       s+=glyph(code,stem(group[0])-.65,end,gap*4,group[0].color)
     }
@@ -825,7 +949,7 @@ function scoreView(row,hand,active){
   const space=document.getElementById('score').clientWidth
   const width=Math.max(360,Math.round(space*(hands.length>1?1.02:.78)))
   const body=hands.map((h,i)=>staff(row,h,active,i*116,hands.length>1,width)).join('')
-  const description=row.map(group=>group.map(k=>pitch(k.m)+' finger '+k.f).join(' with ')).join(', ')
+  const description=row.map(group=>group.map(k=>pitch(k.m)+' finger '+k.f+(k.tuplet?' triplet':'')).join(' with ')).join(', ')
   return '<svg viewBox="0 0 '+width+' '+(hands.length===2?232:144)+'" role="img" aria-label="'+description+'">'+body+'</svg>'
 }
 function keyboardView(row,keys,wrong){
@@ -1200,6 +1324,7 @@ function loadSong(song){
   speed()
   render()
 }
+$('#library p').textContent=songs.length+' beginner arrangements'
 for(const song of songs){
   const choice=document.createElement('button')
   choice.dataset.song=song.id
@@ -1216,6 +1341,7 @@ $('#songs').onclick=()=>{
     button.setAttribute('aria-current',String(button.dataset.song===p.song.id))
   }
   library.showModal()
+  library.querySelector('[aria-current=true]').scrollIntoView({block:'center'})
 }
 $('#dismiss').onclick=()=>library.close()
 let selected
